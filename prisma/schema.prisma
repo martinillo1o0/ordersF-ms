@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum orderStatus {
+  PENDING
+  PROCESSING
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id          String @id @default(uuid())
+  totalAmount Float
+  totalItem   Int
+  userId String
+  guestName String
+  guestEmail String
+  roomId Int
+  roomName String
+  checkIn DateTime @db.Date
+  checkOut DateTime @db.Date
+  guests Int
+  nightlyRate Float
+  stripeSessionId String? @unique
+
+  status orderStatus
+  paid   Boolean     @default(false)
+  paidAt DateTime?
+
+  createdAt DateTime @default(now())
+  updateAt  DateTime @updatedAt
+
+  @@index([userId])
+  @@index([roomId, checkIn, checkOut])
+}
